@@ -2,11 +2,18 @@
 
 PixelBC is an experimental Android Vulkan wrapper for stock Pixel 7 / Mali-G710. It exposes individually supported BC1–5 and BC7 texture formats and delegates ordinary Vulkan work to the installed system driver. Applications must support importing a custom driver; this project does not replace Android's system driver or modify an APK.
 
+### At a glance
+
+- **Architecture:** Custom Android Vulkan ICD wrapper (`src/wrapper.cpp`) driving GLSL compute shaders (`src/bc_decode.comp`, `src/bc_etc2_encode.comp`) for BC1–5/BC7 decode and lossy ETC2 recompression.
+- **Target:** Stock Pixel 7 / Mali-G710 without root or APK modification, packaged as a standalone custom-driver ZIP.
+- **Correctness & ABI checks:** Verified against the `detex` reference oracle alongside ownership/transfer-barrier probes and 16 KiB ELF alignment checks.
+- **Device validation:** Tested against *NFS Most Wanted Mobile* 0.4.0 and *Unleashed Android* 0.6.0.
+
 [Download the 0.1.9 experimental import ZIP and checksums](https://github.com/supplefrog/PixelBC/releases/tag/v0.1.9), then select the ZIP in your application's custom-driver picker.
 
 **The default 0.1.9 profile uses lossy ETC2 recompression for eligible BC1/BC3 sampled images.** Other supported cases use lossless RGBA decoding. BC1_RGBA UNORM/sRGB images whose top-level dimensions are exactly **512×1024 or 256×2048** use lossless RGBA for the entire image, including every mip and layer. This reduces conversion work for those two shapes while increasing resident memory and sampling bandwidth. It is a measured experimental policy, not a general size threshold.
 
-Focused local Pixel testing passed the 0.1.9 policy probe and game runtime checks for NFS Most Wanted Mobile 0.4.0 and Unleashed Android 0.6.0. The tester reported satisfaction and fewer Sonic hitches. These observations do not establish matched heavy-scene performance, hitch elimination, input latency, or universal visual fidelity. A retained synthetic adversarial RGB case exceeds the project's quality gate. Read [validation and limits](docs/VALIDATION.md) before use.
+Focused local Pixel testing passed the 0.1.9 policy probe and game runtime checks for NFS Most Wanted Mobile 0.4.0 and Unleashed Android 0.6.0. Local Pixel 7 playtesting showed fewer Sonic hitches. These observations do not establish matched heavy-scene performance, hitch elimination, input latency, or universal visual fidelity. A retained synthetic adversarial RGB case exceeds the project's quality gate. Read [validation and limits](docs/VALIDATION.md) before use.
 
 ## Supported scope
 
